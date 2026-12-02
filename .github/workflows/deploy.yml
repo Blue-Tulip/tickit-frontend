@@ -1,0 +1,53 @@
+name: CD - Github Pages Deployment
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # Permet aussi de lancer le déploiement manuellement depuis GitHub
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: 'pages'
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Retrieve code
+        uses: actions/checkout@v4
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Compile Angular for GitHub Pages
+        run: npx ng build --base-href /tickit-frontend/
+
+      - name: Manage Angular routes (404.html)
+        run: cp dist/tickit-frontend/browser/index.html dist/tickit-frontend/browser/404.html
+
+      - name: Prepare GitHub Pages artefact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/tickit-frontend/browser
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy on GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
