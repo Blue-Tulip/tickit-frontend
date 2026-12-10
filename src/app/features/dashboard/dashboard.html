@@ -1,6 +1,16 @@
 <main class="min-h-screen bg-tickit-bg-white px-4 py-8 sm:px-6 lg:px-8">
   <div class="mx-auto max-w-7xl">
-    <h1 class="mb-8 text-2xl font-bold text-tickit-black">Dashboard</h1>
+    <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
+      <h1 class="text-2xl font-bold text-tickit-black">Dashboard</h1>
+
+      <button
+        type="button"
+        (click)="openTaskCreation()"
+        class="rounded-xl bg-tickit-blue px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-tickit-blue/80"
+      >
+        + Nouvelle tâche
+      </button>
+    </div>
 
     <!-- Loading state -->
     @if (isLoading()) {
@@ -45,4 +55,7 @@
       <app-task-list [tasks]="filteredTasks()" [title]="taskListTitle()" />
     }
   </div>
+  @if (showTaskCreation()) {
+    <app-task-creation (closed)="closeTaskCreation()" (taskCreated)="onTaskCreated()" />
+  }
 </main>

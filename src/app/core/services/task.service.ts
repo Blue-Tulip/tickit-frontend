@@ -12,7 +12,7 @@ import {
 } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
-import { Task, TaskPage, TaskStatistics } from '../models/task.model';
+import { Task, TaskPage, TaskStatistics, CreateTaskRequest } from '../models/task.model';
 
 export interface UpdateTaskRequest {
   title: string;
@@ -179,6 +179,16 @@ export class TaskService {
         return task;
       }),
     );
+  }
+  /**
+   * Creates a new task.
+   */
+  createTask(request: CreateTaskRequest): Observable<Task> {
+    return this.http
+      .post<Task>(`${this.apiUrl}/api/tasks`, request, {
+        withCredentials: true,
+      })
+      .pipe(switchMap((createdTask) => this.refreshTasks().pipe(map(() => createdTask))));
   }
 
   /**

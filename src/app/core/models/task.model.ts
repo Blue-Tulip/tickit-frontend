@@ -28,3 +28,11 @@ export interface TaskStatistics {
   all: number;
   overdue: number;
 }
+
+export interface CreateTaskRequest {
+  title: string;
+  description: string | null;
+  statusCode: string;
+  priorityCode: string;
+  dueDate: string | null;
+}

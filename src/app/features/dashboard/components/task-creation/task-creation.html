@@ -1,0 +1,155 @@
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 py-6">
+  <div
+    class="w-full max-w-lg max-h-full overflow-y-auto rounded-2xl bg-tickit-bg-white p-6 shadow-xl"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="task-modal-title"
+  >
+    <!-- Header -->
+    <div class="mb-6 flex items-center justify-between">
+      <h2 id="task-modal-title" class="text-xl font-bold text-tickit-black">Nouvelle tâche</h2>
+
+      <button
+        type="button"
+        (click)="closed.emit()"
+        class="text-2xl text-tickit-black/50 transition hover:text-tickit-black"
+        aria-label="Fermer"
+      >
+        &times;
+      </button>
+    </div>
+
+    <!-- Loading options -->
+    @if (isLoadingOptions()) {
+      <p class="py-8 text-center text-sm text-tickit-black/60">Chargement du formulaire...</p>
+    } @else {
+      <form [formGroup]="taskForm" (ngSubmit)="onSubmit()" class="space-y-5">
+        <!-- Title -->
+        <div>
+          <label for="title" class="mb-2 block text-sm font-medium text-tickit-black">
+            Titre *
+          </label>
+
+          <input
+            id="title"
+            type="text"
+            formControlName="title"
+            maxlength="100"
+            placeholder="Ex. Préparer la présentation"
+            class="w-full rounded-lg border border-tickit-black/20 bg-white px-4 py-3 text-sm outline-none transition focus:border-tickit-blue focus:ring-2 focus:ring-tickit-blue/20"
+          />
+
+          @if (taskForm.controls.title.touched && taskForm.controls.title.hasError('required')) {
+            <p class="mt-1 text-xs text-tickit-red">Le titre est obligatoire.</p>
+          }
+
+          @if (taskForm.controls.title.hasError('maxlength')) {
+            <p class="mt-1 text-xs text-tickit-red">
+              Le titre ne doit pas dépasser 100 caractères.
+            </p>
+          }
+        </div>
+
+        <!-- Description -->
+        <div>
+          <label for="description" class="mb-2 block text-sm font-medium text-tickit-black">
+            Description
+          </label>
+
+          <textarea
+            id="description"
+            formControlName="description"
+            rows="3"
+            placeholder="Ajouter une description..."
+            class="w-full resize-none rounded-lg border border-tickit-black/20 bg-white px-4 py-3 text-sm outline-none transition focus:border-tickit-blue focus:ring-2 focus:ring-tickit-blue/20"
+          ></textarea>
+        </div>
+
+        <!-- Status and priority -->
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label for="status" class="mb-2 block text-sm font-medium text-tickit-black">
+              Statut *
+            </label>
+
+            <select
+              id="status"
+              formControlName="statusCode"
+              class="w-full rounded-lg border border-tickit-black/20 bg-white px-3 py-3 text-sm outline-none focus:border-tickit-blue"
+            >
+              @for (status of statuses(); track status.code) {
+                <option [value]="status.code">
+                  {{ status.label }}
+                </option>
+              }
+            </select>
+          </div>
+
+          <div>
+            <label for="priority" class="mb-2 block text-sm font-medium text-tickit-black">
+              Priorité *
+            </label>
+
+            <select
+              id="priority"
+              formControlName="priorityCode"
+              class="w-full rounded-lg border border-tickit-black/20 bg-white px-3 py-3 text-sm outline-none focus:border-tickit-blue"
+            >
+              @for (priority of priorities(); track priority.code) {
+                <option [value]="priority.code">
+                  {{ priority.label }}
+                </option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <!-- Due date -->
+        <div>
+          <label for="dueDate" class="mb-2 block text-sm font-medium text-tickit-black">
+            Date d'échéance
+          </label>
+
+          <input
+            id="dueDate"
+            type="date"
+            formControlName="dueDate"
+            class="w-full rounded-lg border border-tickit-black/20 bg-white px-4 py-3 text-sm outline-none transition focus:border-tickit-blue"
+          />
+        </div>
+
+        <!-- Error -->
+        @if (errorMessage()) {
+          <div class="rounded-lg border border-tickit-red/30 bg-tickit-red/10 p-3" role="alert">
+            <p class="text-sm text-tickit-red">
+              {{ errorMessage() }}
+            </p>
+          </div>
+        }
+
+        <!-- Actions -->
+        <div class="flex justify-end gap-3 pt-2">
+          <button
+            type="button"
+            (click)="closed.emit()"
+            class="rounded-lg border border-tickit-black/20 px-4 py-2.5 text-sm font-medium text-tickit-black transition hover:bg-tickit-black/5"
+          >
+            Annuler
+          </button>
+
+          <button
+            type="submit"
+            [disabled]="isSubmitting()"
+            class="rounded-lg bg-tickit-blue px-5 py-2.5 text-sm font-medium text-white transition hover:bg-tickit-blue/80 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            @if (isSubmitting()) {
+              Création...
+            } @else {
+              Créer la tâche
+            }
+          </button>
+        </div>
+      </form>
+    }
+  </div>
+</div>

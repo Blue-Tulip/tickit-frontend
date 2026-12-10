@@ -11,9 +11,11 @@ import {
 
 import { TaskList } from './components/task-list/task-list';
 
+import { TaskCreation } from './components/task-creation/task-creation';
+
 @Component({
   selector: 'app-dashboard',
-  imports: [DashboardStatistics, TaskList],
+  imports: [DashboardStatistics, TaskList, TaskCreation],
   styleUrl: './dashboard.scss',
   templateUrl: './dashboard.html',
 })
@@ -32,6 +34,7 @@ export class Dashboard implements OnInit {
 
   // Selected filter
   selectedFilter = signal<DashboardFilter>('TODAY');
+  showTaskCreation = signal(false);
 
   // Filtered tasks
   filteredTasks = computed(() => {
@@ -120,5 +123,40 @@ export class Dashboard implements OnInit {
     const day = String(now.getDate()).padStart(2, '0');
 
     return `${year}-${month}-${day}`;
+  }
+
+  /**
+   * Opens the task creation modal.
+   */
+  openTaskCreation(): void {
+    this.showTaskCreation.set(true);
+  }
+
+  /**
+   * Closes the task creation modal.
+   */
+  closeTaskCreation(): void {
+    this.showTaskCreation.set(false);
+  }
+
+  /**
+   * Updates Dashboard data after a successful task creation.
+   */
+  onTaskCreated(): void {
+    this.showTaskCreation.set(false);
+
+    forkJoin({
+      tasks: this.taskService.getTasks(),
+      statistics: this.taskService.getStatistics(),
+    }).subscribe({
+      next: ({ tasks, statistics }) => {
+        this.tasks.set(tasks);
+        this.statistics.set(statistics);
+      },
+      error: (error) => {
+        console.error('Error refreshing Dashboard:', error);
+        this.errorMessage.set('La tâche a été créée, mais le Dashboard n’a pas pu être actualisé.');
+      },
+    });
   }
 }
