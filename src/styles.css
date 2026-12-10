@@ -4,11 +4,13 @@
 /* Tickit design system */
 @theme {
   /* COLORS */
+  --color-tickit-bg-white: #fefefefe;
   --color-tickit-black: #121111;
   --color-tickit-blue: #2d5ff5;
   --color-tickit-purple: #8c3dff;
 
   --color-tickit-green: #cfffd1;
+  --color-tickit-light-blue: #abc0ff;
   --color-tickit-lavender: #eeccf4;
   --color-tickit-pink: #f5aebd;
   --color-tickit-orange: #ffbe85;
@@ -34,4 +36,26 @@ body {
   min-height: 100vh;
   font-family: var(--font-main);
   color: var(--color-tickit-black);
+}
+
+/* Typography */
+/* Typography */
+h1 {
+  font-family: var(--font-logo);
+  font-size: var(--text-5xl);
+  line-height: var(--text-5xl--line-height);
+  font-weight: 400;
+}
+
+h2 {
+  font-family: var(--font-main);
+  font-size: var(--text-2xl);
+  line-height: var(--text-2xl--line-height);
+  font-weight: 600;
+}
+
+p {
+  font-family: var(--font-main);
+  font-size: var(--text-sm);
+  line-height: 1.5;
 }
