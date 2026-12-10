@@ -1,0 +1,225 @@
+<main class="min-h-screen bg-tickit-bg-white px-4 py-8 sm:px-6 lg:px-8">
+  <!-- Success toast notification -->
+  <div
+    class="fixed left-1/2 top-6 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 transition-all duration-300 ease-out"
+    [class.opacity-100]="successMessage()"
+    [class.opacity-0]="!successMessage()"
+    [class.translate-y-0]="successMessage()"
+    [class.-translate-y-3]="!successMessage()"
+    [class.pointer-events-none]="!successMessage()"
+    [attr.aria-hidden]="!successMessage()"
+    role="status"
+    aria-live="polite"
+  >
+    @if (successMessage()) {
+      <div
+        class="flex items-center gap-3 rounded-xl border border-green-200 bg-white px-5 py-4 shadow-xl"
+      >
+        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-green-100">
+          <span class="text-lg font-bold text-green-600">✓</span>
+        </div>
+
+        <div>
+          <p class="text-sm font-semibold text-green-700">
+            {{ successMessage() }}
+          </p>
+
+          <p class="mt-0.5 text-xs text-gray-500">Your changes have been saved.</p>
+        </div>
+      </div>
+    }
+  </div>
+  <div class="mx-auto max-w-3xl">
+    <!-- Back button -->
+    <button
+      type="button"
+      (click)="cancel()"
+      class="mb-6 flex items-center gap-2 text-sm font-medium text-gray-500 hover:text-tickit-black"
+    >
+      ← Back to dashboard
+    </button>
+
+    <!-- Loading -->
+    @if (isLoading()) {
+      <div class="rounded-2xl bg-white p-8 shadow-sm">
+        <p class="animate-pulse text-gray-500">Loading task...</p>
+      </div>
+    }
+
+    <!-- Error -->
+    @else if (errorMessage() && !task()) {
+      <div class="rounded-xl border border-tickit-red/30 bg-tickit-red/10 p-5" role="alert">
+        <p class="text-tickit-red">
+          {{ errorMessage() }}
+        </p>
+
+        <button type="button" (click)="cancel()" class="mt-4 font-medium underline">
+          Back to dashboard
+        </button>
+      </div>
+    }
+
+    <!-- Task form -->
+    @else if (task()) {
+      <section class="rounded-2xl bg-white p-6 shadow-sm sm:p-8">
+        <div class="mb-8">
+          <h1 class="text-2xl font-bold text-tickit-black">Task details</h1>
+
+          <p class="mt-2 text-sm text-gray-500">View and edit your task information.</p>
+        </div>
+
+        <form (ngSubmit)="saveTask()" class="space-y-6">
+          <!-- Title -->
+          <div>
+            <label for="title" class="mb-2 block text-sm font-semibold text-tickit-black">
+              Title
+            </label>
+
+            <input
+              id="title"
+              name="title"
+              type="text"
+              [(ngModel)]="title"
+              required
+              class="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none transition focus:border-tickit-blue"
+            />
+          </div>
+
+          <!-- Description -->
+          <div>
+            <label for="description" class="mb-2 block text-sm font-semibold text-tickit-black">
+              Description
+            </label>
+
+            <textarea
+              id="description"
+              name="description"
+              [(ngModel)]="description"
+              rows="5"
+              class="w-full resize-y rounded-xl border border-gray-200 px-4 py-3 outline-none transition focus:border-tickit-blue"
+            ></textarea>
+          </div>
+
+          <!-- Status and Priority -->
+          <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <!-- Status -->
+            <div>
+              <label for="status" class="mb-2 block text-sm font-semibold text-tickit-black">
+                Status
+              </label>
+
+              <select
+                id="status"
+                name="status"
+                [(ngModel)]="statusCode"
+                required
+                class="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 outline-none transition focus:border-tickit-blue"
+              >
+                @for (status of statuses(); track status.code) {
+                  <option [value]="status.code">
+                    {{ status.label }}
+                  </option>
+                }
+              </select>
+            </div>
+
+            <!-- Priority -->
+            <div>
+              <label for="priority" class="mb-2 block text-sm font-semibold text-tickit-black">
+                Priority
+              </label>
+
+              <select
+                id="priority"
+                name="priority"
+                [(ngModel)]="priorityCode"
+                required
+                class="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 outline-none transition focus:border-tickit-blue"
+              >
+                @for (priority of priorities(); track priority.code) {
+                  <option [value]="priority.code">
+                    {{ priority.label }}
+                  </option>
+                }
+              </select>
+            </div>
+          </div>
+
+          <!-- Due date -->
+          <div>
+            <label for="dueDate" class="mb-2 block text-sm font-semibold text-tickit-black">
+              Due date
+            </label>
+
+            <input
+              id="dueDate"
+              name="dueDate"
+              type="date"
+              [(ngModel)]="dueDate"
+              class="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-tickit-blue"
+            />
+          </div>
+          <!-- Task timestamps -->
+          <div class="grid grid-cols-1 gap-4 border-t border-gray-100 pt-5 sm:grid-cols-2">
+            <div>
+              <p class="text-xs font-medium uppercase tracking-wide text-gray-400">Created at</p>
+
+              <p class="mt-1 text-sm font-medium text-gray-600">
+                {{ task()?.createdAt | date: 'medium' }}
+              </p>
+            </div>
+
+            <div>
+              <p class="text-xs font-medium uppercase tracking-wide text-gray-400">Last updated</p>
+
+              <p class="mt-1 text-sm font-medium text-gray-600">
+                {{ task()?.updatedAt | date: 'medium' }}
+              </p>
+            </div>
+          </div>
+
+          <!-- Error message -->
+          @if (errorMessage()) {
+            <p class="text-sm text-tickit-red" role="alert">
+              {{ errorMessage() }}
+            </p>
+          }
+
+          <!-- Actions -->
+          <div
+            class="flex flex-col gap-4 border-t border-gray-100 pt-6 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <!-- Delete -->
+            <button
+              type="button"
+              (click)="deleteTask()"
+              [disabled]="isDeleting() || isSaving()"
+              class="rounded-xl border border-red-200 px-6 py-3 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {{ isDeleting() ? 'Deleting...' : 'Delete task' }}
+            </button>
+
+            <!-- Cancel and Save -->
+            <div class="flex flex-col-reverse gap-3 sm:flex-row">
+              <button
+                type="button"
+                (click)="cancel()"
+                class="rounded-xl border border-gray-200 px-6 py-3 text-sm font-semibold text-gray-600 transition hover:bg-gray-50"
+              >
+                Cancel
+              </button>
+
+              <button
+                type="submit"
+                [disabled]="isSaving() || isDeleting() || !title.trim()"
+                class="rounded-xl bg-tickit-blue px-6 py-3 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {{ isSaving() ? 'Saving...' : 'Save changes' }}
+              </button>
+            </div>
+          </div>
+        </form>
+      </section>
+    }
+  </div>
+</main>

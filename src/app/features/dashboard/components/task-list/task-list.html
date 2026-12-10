@@ -13,7 +13,12 @@
     <div class="space-y-3">
       @for (task of tasks; track task.id) {
         <article
-          class="flex items-center justify-between rounded-2xl bg-tickit-bg-white p-5 shadow-sm transition hover:shadow-md"
+          (click)="openTask(task)"
+          (keydown.enter)="openTask(task)"
+          (keydown.space)="openTask(task)"
+          tabindex="0"
+          role="button"
+          class="flex cursor-pointer items-center justify-between rounded-2xl bg-tickit-bg-white p-5 shadow-sm transition hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-tickit-blue"
         >
           <div>
             <h3 class="font-medium text-tickit-black">

@@ -1,10 +1,30 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, forkJoin, map, of, shareReplay, switchMap } from 'rxjs';
-import { catchError, throwError } from 'rxjs';
+import {
+  Observable,
+  forkJoin,
+  map,
+  of,
+  shareReplay,
+  switchMap,
+  catchError,
+  throwError,
+} from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import { Task, TaskPage, TaskStatistics } from '../models/task.model';
+
+export interface UpdateTaskRequest {
+  title: string;
+  description: string | null;
+  statusCode: string;
+  priorityCode: string;
+  dueDate: string | null;
+}
+export interface TaskOption {
+  code: string;
+  label: string;
+}
 
 @Injectable({
   providedIn: 'root',
@@ -124,8 +144,6 @@ export class TaskService {
 
   /**
    * Returns today's date in local time as YYYY-MM-DD.
-   *
-   * Avoids UTC conversion issues when comparing LocalDate values.
    */
   private getLocalDateString(): string {
     const now = new Date();
@@ -139,11 +157,66 @@ export class TaskService {
 
   /**
    * Clears the cached tasks and retrieves them again.
-   * Useful after creating, updating or deleting a task.
    */
   refreshTasks(): Observable<Task[]> {
     this.tasks$ = undefined;
 
     return this.getTasks();
+  }
+
+  /**
+   * Retrieves a task by its ID.
+   */
+  getTaskById(id: string): Observable<Task> {
+    return this.getTasks().pipe(
+      map((tasks) => {
+        const task = tasks.find((item) => item.id === id);
+
+        if (!task) {
+          throw new Error('Task not found');
+        }
+
+        return task;
+      }),
+    );
+  }
+
+  /**
+   * Updates a task.
+   */
+  updateTask(id: string, request: UpdateTaskRequest): Observable<Task> {
+    return this.http
+      .put<Task>(`${this.apiUrl}/api/tasks/${id}`, request, {
+        withCredentials: true,
+      })
+      .pipe(switchMap((updatedTask) => this.refreshTasks().pipe(map(() => updatedTask))));
+  }
+  /**
+   * Retrieves available task statuses.
+   */
+  getStatuses(): Observable<TaskOption[]> {
+    return this.http.get<TaskOption[]>(`${this.apiUrl}/api/statuses`, {
+      withCredentials: true,
+    });
+  }
+
+  /**
+   * Retrieves available task priorities.
+   */
+  getPriorities(): Observable<TaskOption[]> {
+    return this.http.get<TaskOption[]>(`${this.apiUrl}/api/priorities`, {
+      withCredentials: true,
+    });
+  }
+
+  /**
+   * Deletes a task.
+   */
+  deleteTask(id: string): Observable<void> {
+    return this.http
+      .delete<void>(`${this.apiUrl}/api/tasks/${id}`, {
+        withCredentials: true,
+      })
+      .pipe(switchMap(() => this.refreshTasks().pipe(map(() => undefined))));
   }
 }
