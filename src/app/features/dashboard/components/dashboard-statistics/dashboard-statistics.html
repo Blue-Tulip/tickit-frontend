@@ -1,0 +1,57 @@
+<section class="grid grid-cols-2 gap-4 md:grid-cols-4">
+  <!-- Today -->
+  <button
+    type="button"
+    (click)="selectFilter('TODAY')"
+    class="flex items-center justify-between rounded-2xl border-2 border-transparent bg-tickit-bg-white p-5 shadow-sm transition-all duration-200 hover:border-tickit-blue"
+    [class.!border-tickit-blue]="selectedFilter === 'TODAY'"
+    [class.!bg-tickit-light-blue]="selectedFilter === 'TODAY'"
+  >
+    <span class="font-medium text-tickit-black">Today</span>
+    <span class="text-2xl font-bold text-tickit-black">
+      {{ statistics.today }}
+    </span>
+  </button>
+
+  <!-- Scheduled -->
+  <button
+    type="button"
+    (click)="selectFilter('SCHEDULED')"
+    class="flex items-center justify-between rounded-2xl border-2 border-transparent bg-tickit-bg-white p-5 shadow-sm transition-all duration-200 hover:border-tickit-blue"
+    [class.!border-tickit-blue]="selectedFilter === 'SCHEDULED'"
+    [class.!bg-tickit-light-blue]="selectedFilter === 'SCHEDULED'"
+  >
+    <span class="font-medium text-tickit-black">Scheduled</span>
+    <span class="text-2xl font-bold text-tickit-black">
+      {{ statistics.scheduled }}
+    </span>
+  </button>
+
+  <!-- All -->
+  <button
+    type="button"
+    (click)="selectFilter('ALL')"
+    class="flex items-center justify-between rounded-2xl border-2 border-transparent bg-tickit-bg-white p-5 shadow-sm transition-all duration-200 hover:border-tickit-blue"
+    [class.!border-tickit-blue]="selectedFilter === 'ALL'"
+    [class.!bg-tickit-light-blue]="selectedFilter === 'ALL'"
+  >
+    <span class="font-medium text-tickit-black">All</span>
+    <span class="text-2xl font-bold text-tickit-black">
+      {{ statistics.all }}
+    </span>
+  </button>
+
+  <!-- Overdue -->
+  <button
+    type="button"
+    (click)="selectFilter('OVERDUE')"
+    class="flex items-center justify-between rounded-2xl border-2 border-transparent bg-tickit-bg-white p-5 shadow-sm transition-all duration-200 hover:border-tickit-blue"
+    [class.!border-tickit-blue]="selectedFilter === 'OVERDUE'"
+    [class.!bg-tickit-light-blue]="selectedFilter === 'OVERDUE'"
+  >
+    <span class="font-medium text-tickit-black">Overdue</span>
+    <span class="text-2xl font-bold text-tickit-red">
+      {{ statistics.overdue }}
+    </span>
+  </button>
+</section>

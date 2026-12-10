@@ -1,0 +1,51 @@
+<section class="mt-8">
+  <!-- List header -->
+  <div class="mb-5 flex items-center justify-between">
+    <h2 class="text-xl font-bold text-tickit-black">
+      {{ title }}
+    </h2>
+
+    <span class="text-sm text-tickit-black/60"> {{ tasks.length }} tasks </span>
+  </div>
+
+  <!-- Tasks -->
+  @if (tasks.length > 0) {
+    <div class="space-y-3">
+      @for (task of tasks; track task.id) {
+        <article
+          class="flex items-center justify-between rounded-2xl bg-tickit-bg-white p-5 shadow-sm transition hover:shadow-md"
+        >
+          <div>
+            <h3 class="font-medium text-tickit-black">
+              {{ task.title }}
+            </h3>
+
+            @if (task.description) {
+              <p class="mt-1 text-sm text-tickit-black/60">
+                {{ task.description }}
+              </p>
+            }
+
+            <div class="mt-2 flex gap-3 text-xs text-tickit-black/60">
+              <span>{{ task.statusLabel }}</span>
+              <span>{{ task.priorityLabel }}</span>
+
+              @if (task.dueDate) {
+                <span>{{ task.dueDate }}</span>
+              }
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+  } @else {
+    <!-- Empty state -->
+    <div
+      class="rounded-2xl border border-dashed border-tickit-blue/30 bg-tickit-bg-white px-6 py-12 text-center"
+    >
+      <p class="font-medium text-tickit-black">No tasks found</p>
+
+      <p class="mt-2 text-sm text-tickit-black/60">There are no tasks in this category for now.</p>
+    </div>
+  }
+</section>

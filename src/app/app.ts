@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { Navbar } from './shared/navbar/navbar';
 
 @Component({
   // Defines the custom HTML tag used to display the root component.
@@ -7,7 +8,7 @@ import { RouterOutlet } from '@angular/router';
 
   // Imports the RouterOutlet directive, which acts as a placeholder
   // where Angular displays the component matching the current URL.
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, Navbar],
 
   // Defines the HTML template associated with this component.
   templateUrl: './app.html',

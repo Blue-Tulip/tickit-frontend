@@ -1,1 +1,48 @@
-<p>dashboard works!</p>
+<main class="min-h-screen bg-tickit-bg-white px-4 py-8 sm:px-6 lg:px-8">
+  <div class="mx-auto max-w-7xl">
+    <h1 class="mb-8 text-2xl font-bold text-tickit-black">Dashboard</h1>
+
+    <!-- Loading state -->
+    @if (isLoading()) {
+      <section class="grid grid-cols-2 gap-4 md:grid-cols-4">
+        @for (item of [1, 2, 3, 4]; track item) {
+          <div
+            class="flex items-center justify-between rounded-2xl bg-tickit-bg-white p-5 shadow-sm"
+          >
+            <div class="h-5 w-20 animate-pulse rounded bg-tickit-light-blue/40"></div>
+
+            <div class="h-8 w-10 animate-pulse rounded bg-tickit-light-blue/40"></div>
+          </div>
+        }
+      </section>
+    }
+
+    <!-- Error state -->
+    @else if (errorMessage()) {
+      <div class="rounded-2xl border border-tickit-red/30 bg-tickit-red/10 p-5" role="alert">
+        <p class="font-medium text-tickit-red">
+          {{ errorMessage() }}
+        </p>
+
+        <button
+          type="button"
+          (click)="loadDashboard()"
+          class="mt-4 rounded-lg bg-tickit-red px-4 py-2 text-sm font-medium text-tickit-bg-white transition hover:bg-tickit-red/80"
+        >
+          Réessayer
+        </button>
+      </div>
+    }
+
+    <!-- Dashboard content -->
+    @else if (statistics(); as stats) {
+      <app-dashboard-statistics
+        [statistics]="stats"
+        [selectedFilter]="selectedFilter()"
+        (filterSelected)="onFilterSelected($event)"
+      />
+
+      <app-task-list [tasks]="filteredTasks()" [title]="taskListTitle()" />
+    }
+  </div>
+</main>

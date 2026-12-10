@@ -1,0 +1,64 @@
+<nav class="w-full bg-tickit-bg-white px-6 py-4 shadow-sm">
+  <div class="mx-auto flex max-w-7xl items-center justify-between">
+    <!-- Logo -->
+    <a routerLink="/" class="text-3xl font-logo text-tickit-black cursor-pointer"> Tickit </a>
+
+    <!-- Menu desktop : uniquement si connecté -->
+    @if (isAuthenticated()) {
+      <div class="hidden items-center gap-8 md:flex">
+        <a
+          routerLink="/dashboard"
+          class="font-medium text-gray-700 transition hover:text-tickit-black"
+        >
+          Dashboard
+        </a>
+      </div>
+    }
+
+    <!-- Profil mobile et desktop -->
+    <div class="relative">
+      @if (isAuthenticated()) {
+        <button
+          type="button"
+          (click)="toggleMenu()"
+          class="flex h-10 w-10 items-center justify-center rounded-full bg-tickit-purple font-semibold text-white transition hover:bg-tickit-lavender"
+          aria-label="Ouvrir le menu utilisateur"
+          [attr.aria-expanded]="isMenuOpen"
+        >
+          {{ userInitial() }}
+        </button>
+
+        @if (isMenuOpen) {
+          <div
+            class="absolute right-0 top-14 z-50 w-56 rounded-3xl border border-tickit-black bg-white p-3 shadow-lg"
+          >
+            <a
+              routerLink="/account"
+              (click)="toggleMenu()"
+              class="flex items-center gap-3 rounded-xl px-4 py-3 text-tickit-black transition hover:bg-gray-100"
+            >
+              <span class="text-xl text-tickit-black">⚙</span>
+              <span>My account</span>
+            </a>
+
+            <button
+              type="button"
+              (click)="logout()"
+              class="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-tickit-red transition hover:bg-red-50"
+            >
+              <span class="text-xl">⇥</span>
+              <span>Logout</span>
+            </button>
+          </div>
+        }
+      } @else {
+        <a
+          routerLink="/login"
+          class="rounded-lg border-[3px] border-transparent bg-tickit-blue px-5 py-2.5 font-semibold text-white transition transition-all duration-200 hover:text-tickit-black hover:bg-transparent hover:border-[3px] hover:border-tickit-blue"
+        >
+          Sign in
+        </a>
+      }
+    </div>
+  </div>
+</nav>
