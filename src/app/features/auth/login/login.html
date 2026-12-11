@@ -1,4 +1,34 @@
 <main class="min-h-screen flex items-center justify-center bg-tickit-bg-white px-4 py-10 sm:px-6">
+  <!-- Success toast notification -->
+  <div
+    class="fixed left-1/2 top-6 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 transition-all duration-300 ease-out"
+    [class.opacity-100]="successMessage()"
+    [class.opacity-0]="!successMessage()"
+    [class.translate-y-0]="successMessage()"
+    [class.-translate-y-3]="!successMessage()"
+    [class.pointer-events-none]="!successMessage()"
+    [attr.aria-hidden]="!successMessage()"
+    role="status"
+    aria-live="polite"
+  >
+    @if (successMessage()) {
+      <div
+        class="flex items-center gap-3 rounded-xl border border-green-200 bg-white px-5 py-4 shadow-xl"
+      >
+        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-green-100">
+          <span class="text-lg font-bold text-green-600">✓</span>
+        </div>
+
+        <div>
+          <p class="text-sm font-semibold text-green-700">
+            {{ successMessage() }}
+          </p>
+
+          <p class="mt-0.5 text-xs text-gray-500">You can now sign in to your account.</p>
+        </div>
+      </div>
+    }
+  </div>
   <div class="w-full max-w-md">
     <header class="mb-8 text-center">
       <h1>Tickit.</h1>

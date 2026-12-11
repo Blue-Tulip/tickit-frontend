@@ -1,11 +1,15 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-landing',
-  standalone: true,
   imports: [RouterLink],
   templateUrl: './landing.html',
   styleUrl: './landing.scss',
 })
-export class Landing {}
+export class Landing {
+  private readonly authService = inject(AuthService);
+
+  isAuthenticated = this.authService.isAuthenticated;
+}

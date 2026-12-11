@@ -17,19 +17,28 @@
     </p>
 
     <div class="mt-10 flex flex-wrap justify-center gap-4">
-      <a
-        routerLink="/register"
-        class="rounded-xl bg-tickit-blue px-8 py-4 font-semibold text-white transition hover:bg-tickit-purple"
-      >
-        Get started →
-      </a>
+      @if (!isAuthenticated()) {
+        <a
+          routerLink="/register"
+          class="rounded-xl bg-tickit-blue px-8 py-4 font-semibold text-white transition hover:bg-tickit-purple"
+        >
+          Get started →
+        </a>
 
-      <a
-        routerLink="/login"
-        class="rounded-xl border-2 border-tickit-blue px-8 py-4 font-semibold text-tickit-blue transition hover:bg-tickit-blue hover:text-white"
-      >
-        Sign in
-      </a>
+        <a
+          routerLink="/login"
+          class="rounded-xl border-2 border-tickit-blue px-8 py-4 font-semibold text-tickit-blue transition hover:bg-tickit-blue hover:text-white"
+        >
+          Sign in
+        </a>
+      } @else {
+        <a
+          routerLink="/dashboard"
+          class="rounded-xl bg-tickit-blue px-8 py-4 font-semibold text-white transition hover:bg-tickit-purple"
+        >
+          Go to dashboard →
+        </a>
+      }
     </div>
   </section>
 

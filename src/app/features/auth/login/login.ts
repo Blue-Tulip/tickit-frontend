@@ -1,6 +1,7 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, OnInit } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
+import { timer } from 'rxjs';
 
 import { AuthService } from '../../../core/services/auth.service';
 
@@ -23,6 +24,10 @@ export class Login {
 
   protected readonly errorMessage = signal<string | null>(null);
 
+  successMessage = signal<string | null>(null);
+
+  private readonly route = inject(ActivatedRoute);
+
   protected readonly loginForm = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
     password: ['', Validators.required],
@@ -30,6 +35,22 @@ export class Login {
 
   protected togglePasswordVisibility(): void {
     this.isPasswordVisible.update((visible) => !visible);
+  }
+  ngOnInit(): void {
+    if (this.route.snapshot.queryParamMap.get('registered') === 'true') {
+      this.successMessage.set('Your account has been created successfully!');
+
+      // Remove the query parameter to avoid showing the toast again.
+      this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: { registered: null },
+        replaceUrl: true,
+      });
+
+      timer(4000).subscribe(() => {
+        this.successMessage.set(null);
+      });
+    }
   }
 
   protected onSubmit(): void {

@@ -1,9 +1,306 @@
-<main class="flex min-h-screen items-center justify-center bg-tickit-bg-white px-6">
-  <div class="w-full max-w-md rounded-3xl bg-white p-8 shadow-lg">
-    <h1 class="text-3xl font-bold text-tickit-black">Create your account</h1>
+<main class="flex min-h-screen items-center justify-center bg-tickit-bg-white px-4 py-10 sm:px-6">
+  <div class="w-full max-w-md rounded-3xl bg-white p-8 shadow-lg sm:p-10">
+    <!-- Header -->
+    <div class="mb-8">
+      <h1 class="text-3xl font-bold text-center text-tickit-black">Create your account</h1>
 
-    <p class="mt-3 text-gray-500">Join Tickit and start organizing your tasks.</p>
+      <p class="mt-3 text-sm text-center text-gray-500">
+        Join Tickit and start organizing your tasks.
+      </p>
+    </div>
 
-    <!-- Ton formulaire d'inscription viendra ici -->
+    <!-- Error message -->
+    @if (errorMessage) {
+      <div class="mb-5 rounded-xl border border-tickit-red/30 bg-tickit-red/10 p-4" role="alert">
+        <p class="text-sm font-medium text-tickit-red">
+          {{ errorMessage }}
+        </p>
+      </div>
+    }
+
+    <!-- Success message -->
+    @if (successMessage) {
+      <div class="mb-5 rounded-xl border border-green-300 bg-tickit-green/40 p-4" role="status">
+        <p class="text-sm font-medium text-tickit-black">
+          {{ successMessage }}
+        </p>
+      </div>
+    }
+
+    <!-- Registration form -->
+    <form [formGroup]="registerForm" (ngSubmit)="submit()" class="space-y-5">
+      <!-- Username -->
+      <div>
+        <div class="mb-2 flex items-center gap-2">
+          <label for="username" class="text-sm font-semibold text-tickit-black"> Username </label>
+
+          <div class="group relative">
+            <button
+              type="button"
+              class="flex h-4 w-4 items-center justify-center rounded-full text-gray-400 transition hover:text-tickit-blue focus:outline-none focus:ring-2 focus:ring-tickit-blue/30"
+              aria-label="Username requirements"
+              aria-describedby="username-tooltip"
+            >
+              <span class="text-xs font-semibold">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-5 w-5 shrink-0 text-tickit-purple"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                >
+                  <path
+                    d="M12 4c-4.41 0-8 3.59-8 8s3.59 8 8 8s8-3.59 8-8s-3.59-8-8-8m1 14h-2v-2h2zm0-3h-2c0-3.25 3-3 3-5c0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 2.5-3 2.75-3 5"
+                    opacity=".3"
+                  />
+                  <path
+                    d="M11 16h2v2h-2zm1-14C6.48 2 2 6.48 2 12s4.48 10 10 10s10-4.48 10-10S17.52 2 12 2m0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8s8 3.59 8 8s-3.59 8-8 8m0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5c0-2.21-1.79-4-4-4"
+                  />
+                </svg>
+              </span>
+            </button>
+
+            <!-- Tooltip -->
+            <div
+              id="username-tooltip"
+              role="tooltip"
+              class="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 w-64 -translate-x-1/2 rounded-xl bg-tickit-black p-3 text-xs leading-relaxed text-white opacity-0 shadow-lg transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100"
+            >
+              Your username must follow these rules:
+
+              <ul class="mt-2 space-y-1">
+                <li>• At least 3 characters</li>
+                <li>• Maximum 30 characters</li>
+                <li>• Only letters (a-z, A-Z)</li>
+                <li>• Numbers (0-9) are allowed</li>
+                <li>• Underscores (_) are allowed</li>
+                <li>• No spaces or special characters</li>
+              </ul>
+
+              <div
+                class="absolute left-1/2 top-full -translate-x-1/2 border-8 border-transparent border-t-tickit-black"
+              ></div>
+            </div>
+          </div>
+        </div>
+
+        <input
+          id="username"
+          type="text"
+          formControlName="username"
+          placeholder="Your username"
+          autocomplete="username"
+          class="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-gray-400 focus:border-tickit-blue focus:ring-2 focus:ring-tickit-blue/20"
+          [class.border-tickit-red]="
+            registerForm.controls.username.touched && registerForm.controls.username.invalid
+          "
+        />
+
+        @if (registerForm.controls.username.touched && registerForm.controls.username.invalid) {
+          <p class="mt-2 text-xs text-tickit-red">
+            @if (registerForm.controls.username.hasError('required')) {
+              Username is required.
+            } @else if (
+              registerForm.controls.username.hasError('minlength') ||
+              registerForm.controls.username.hasError('maxlength')
+            ) {
+              Username must contain between 3 and 30 characters.
+            } @else {
+              Only letters, numbers and underscores are allowed.
+            }
+          </p>
+        }
+      </div>
+
+      <!-- Email -->
+      <div>
+        <label for="email" class="mb-2 block text-sm font-semibold text-tickit-black">
+          Email
+        </label>
+
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          placeholder="you@example.com"
+          autocomplete="email"
+          class="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-gray-400 focus:border-tickit-blue focus:ring-2 focus:ring-tickit-blue/20"
+          [class.border-tickit-red]="
+            registerForm.controls.email.touched && registerForm.controls.email.invalid
+          "
+        />
+
+        @if (registerForm.controls.email.touched && registerForm.controls.email.invalid) {
+          <p class="mt-2 text-xs text-tickit-red">Please enter a valid email address.</p>
+        }
+      </div>
+
+      <!-- Password -->
+      <div>
+        <div class="mb-2 flex items-center gap-2">
+          <label for="password" class="text-sm font-semibold text-tickit-black"> Password </label>
+
+          <div class="group relative">
+            <button
+              type="button"
+              class="flex h-4 w-4 items-center justify-center rounded-full text-gray-400 transition hover:text-tickit-blue focus:outline-none focus:ring-2 focus:ring-tickit-blue/30"
+              aria-label="Password requirements"
+              aria-describedby="password-tooltip"
+            >
+              <span class="text-xs font-semibold">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-5 w-5 shrink-0 text-tickit-purple"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                >
+                  <!-- Icon from Google Material Icons by Material Design Authors - https://github.com/material-icons/material-icons/blob/master/LICENSE -->
+                  <path
+                    d="M12 4c-4.41 0-8 3.59-8 8s3.59 8 8 8s8-3.59 8-8s-3.59-8-8-8m1 14h-2v-2h2zm0-3h-2c0-3.25 3-3 3-5c0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 2.5-3 2.75-3 5"
+                    opacity=".3"
+                  />
+                  <path
+                    d="M11 16h2v2h-2zm1-14C6.48 2 2 6.48 2 12s4.48 10 10 10s10-4.48 10-10S17.52 2 12 2m0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8s8 3.59 8 8s-3.59 8-8 8m0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5c0-2.21-1.79-4-4-4"
+                  />
+                </svg>
+              </span>
+            </button>
+
+            <!-- Tooltip -->
+            <div
+              id="password-tooltip"
+              role="tooltip"
+              class="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 w-64 -translate-x-1/2 rounded-xl bg-tickit-black p-3 text-xs leading-relaxed text-white opacity-0 shadow-lg transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100"
+            >
+              Your password must contain:
+              <ul class="mt-2 space-y-1">
+                <li>• At least 15 characters</li>
+                <li>• One uppercase letter</li>
+                <li>• One lowercase letter</li>
+                <li>• One number</li>
+                <li>• One special character</li>
+                <li>• Maximum 72 bytes in UTF-8</li>
+              </ul>
+
+              <div
+                class="absolute left-1/2 top-full -translate-x-1/2 border-8 border-transparent border-t-tickit-black"
+              ></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="relative">
+          <input
+            id="password"
+            [type]="showPassword ? 'text' : 'password'"
+            formControlName="password"
+            placeholder="Enter your password"
+            autocomplete="new-password"
+            class="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 pr-12 text-sm outline-none transition placeholder:text-gray-400 focus:border-tickit-blue focus:ring-2 focus:ring-tickit-blue/20"
+            [class.border-tickit-red]="
+              registerForm.controls.password.touched && registerForm.controls.password.invalid
+            "
+          />
+
+          <button
+            type="button"
+            (click)="togglePasswordVisibility()"
+            class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 transition hover:text-tickit-blue"
+            [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+          >
+            {{ showPassword ? 'Hide' : 'Show' }}
+          </button>
+        </div>
+
+        @if (registerForm.controls.password.touched && registerForm.controls.password.invalid) {
+          <p class="mt-2 text-xs text-tickit-red">
+            @if (registerForm.controls.password.hasError('required')) {
+              Password is required.
+            } @else if (
+              registerForm.controls.password.hasError('minlength') ||
+              registerForm.controls.password.hasError('maxlength')
+            ) {
+              Password must contain between 15 and 128 characters.
+            } @else if (registerForm.controls.password.hasError('bcryptMaxLength')) {
+              Password must not exceed 72 bytes in UTF-8.
+            } @else {
+              Password must contain uppercase, lowercase, a number and a special character.
+            }
+          </p>
+        }
+      </div>
+
+      <!-- Confirm password -->
+      <div>
+        <label for="confirmPassword" class="mb-2 block text-sm font-semibold text-tickit-black">
+          Confirm password
+        </label>
+
+        <div class="relative">
+          <input
+            id="confirmPassword"
+            [type]="showConfirmPassword ? 'text' : 'password'"
+            formControlName="confirmPassword"
+            placeholder="Confirm your password"
+            autocomplete="new-password"
+            class="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 pr-12 text-sm outline-none transition placeholder:text-gray-400 focus:border-tickit-blue focus:ring-2 focus:ring-tickit-blue/20"
+            [class.border-tickit-red]="
+              registerForm.controls.confirmPassword.touched &&
+              (registerForm.controls.confirmPassword.invalid ||
+                registerForm.hasError('passwordMismatch'))
+            "
+          />
+
+          <button
+            type="button"
+            (click)="toggleConfirmPasswordVisibility()"
+            class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 transition hover:text-tickit-blue"
+            [attr.aria-label]="showConfirmPassword ? 'Hide password' : 'Show password'"
+          >
+            {{ showConfirmPassword ? 'Hide' : 'Show' }}
+          </button>
+        </div>
+
+        @if (
+          registerForm.controls.confirmPassword.touched && registerForm.hasError('passwordMismatch')
+        ) {
+          <p class="mt-2 text-xs text-tickit-red">Passwords do not match.</p>
+        }
+
+        @if (
+          registerForm.controls.confirmPassword.touched &&
+          registerForm.controls.confirmPassword.hasError('required')
+        ) {
+          <p class="mt-2 text-xs text-tickit-red">Please confirm your password.</p>
+        }
+      </div>
+
+      <!-- Submit button -->
+      <button
+        type="submit"
+        [disabled]="isLoading"
+        class="flex w-full items-center justify-center gap-2 rounded-xl bg-tickit-blue px-5 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-tickit-blue/80 disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        @if (isLoading) {
+          <span
+            class="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white"
+          ></span>
+          Creating account...
+        } @else {
+          Create account
+        }
+      </button>
+    </form>
+
+    <!-- Login link -->
+    <p class="mt-8 text-center text-sm text-gray-500">
+      Already have an account?
+
+      <a
+        routerLink="/login"
+        class="font-semibold text-tickit-blue transition hover:text-tickit-purple"
+      >
+        Sign in
+      </a>
+    </p>
   </div>
 </main>

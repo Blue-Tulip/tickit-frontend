@@ -41,6 +41,13 @@ export class TaskService {
   private tasks$?: Observable<Task[]>;
 
   /**
+   * Clears cached tasks when the authenticated user changes.
+   */
+  clearTasksCache(): void {
+    this.tasks$ = undefined;
+  }
+
+  /**
    * Retrieves all tasks belonging to the authenticated user.
    *
    * Pagination is handled automatically.

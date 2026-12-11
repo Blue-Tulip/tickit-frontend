@@ -6,8 +6,14 @@ import { environment } from '../../../environments/environment';
 import { CsrfService } from './csrf.service';
 import { UserService } from './user.service';
 import { User } from '../models/user.model';
+import { TaskService } from './task.service';
 
 export interface LoginRequest {
+  email: string;
+  password: string;
+}
+export interface RegisterRequest {
+  username: string;
   email: string;
   password: string;
 }
@@ -20,6 +26,7 @@ export class AuthService {
   private readonly csrfService = inject(CsrfService);
   private readonly userService = inject(UserService);
 
+  private readonly taskService = inject(TaskService);
   private readonly apiUrl = environment.apiUrl;
 
   // Utilisateur actuellement connecté
@@ -29,6 +36,9 @@ export class AuthService {
   isAuthenticated = computed(() => this.currentUser() !== null);
 
   login(credentials: LoginRequest): Observable<void> {
+    // Clear tasks cached from a previous user.
+    this.taskService.clearTasksCache();
+
     return this.csrfService.loadToken().pipe(
       switchMap(() =>
         this.http.post<void>(`${this.apiUrl}/api/auth/login`, credentials, {
@@ -42,6 +52,9 @@ export class AuthService {
   }
 
   logout(): Observable<void> {
+    // Clear cached tasks when logging out.
+    this.taskService.clearTasksCache();
+
     return this.csrfService.loadToken().pipe(
       switchMap(() =>
         this.http.post<void>(`${this.apiUrl}/api/auth/logout`, {}, { withCredentials: true }),
@@ -65,5 +78,15 @@ export class AuthService {
         throw error;
       }),
     );
+  }
+
+  register(credentials: RegisterRequest): Observable<User> {
+    return this.csrfService
+      .loadToken()
+      .pipe(
+        switchMap(() =>
+          this.http.post<User>(`${this.apiUrl}/api/users`, credentials, { withCredentials: true }),
+        ),
+      );
   }
 }
