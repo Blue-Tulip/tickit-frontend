@@ -1,6 +1,16 @@
 import { Injectable, inject, signal, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, switchMap, tap, catchError, of, map } from 'rxjs';
+import {
+  Observable,
+  switchMap,
+  tap,
+  catchError,
+  of,
+  map,
+  throwError,
+  finalize,
+  shareReplay,
+} from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import { CsrfService } from './csrf.service';
@@ -29,10 +39,17 @@ export class AuthService {
   private readonly taskService = inject(TaskService);
   private readonly apiUrl = environment.apiUrl;
 
-  // Utilisateur actuellement connecté
+  private readonly sessionInitialized = signal(false);
+
+  // Observable partagé pour éviter plusieurs appels simultanés au backend.
+  private sessionCheck$: Observable<User | null> | null = null;
+
+  readonly isSessionInitialized = computed(() => this.sessionInitialized());
+
+  // Current logged in user
   currentUser = signal<User | null>(null);
 
-  // État de connexion réactif
+  // Reactive login state
   isAuthenticated = computed(() => this.currentUser() !== null);
 
   login(credentials: LoginRequest): Observable<void> {
@@ -46,7 +63,10 @@ export class AuthService {
         }),
       ),
       switchMap(() => this.userService.getCurrentUser()),
-      tap((user) => this.currentUser.set(user)),
+      tap((user) => {
+        this.currentUser.set(user);
+        this.sessionInitialized.set(true);
+      }),
       map(() => undefined),
     );
   }
@@ -59,25 +79,17 @@ export class AuthService {
       switchMap(() =>
         this.http.post<void>(`${this.apiUrl}/api/auth/logout`, {}, { withCredentials: true }),
       ),
-      tap(() => this.currentUser.set(null)),
+      tap(() => {
+        this.currentUser.set(null);
+        this.sessionInitialized.set(true);
+      }),
     );
   }
 
   // Vérifie la session lorsqu'on recharge l'application
-  refreshSession(): Observable<User | null> {
-    return this.userService.getCurrentUser().pipe(
-      tap((user) => this.currentUser.set(user)),
-      catchError((error) => {
-        if (error.status === 401 || error.status === 403) {
-          this.currentUser.set(null);
-          return of(null);
-        }
 
-        // On conserve l'état actuel en cas d'erreur réseau
-        // ou d'erreur serveur.
-        throw error;
-      }),
-    );
+  refreshSession(): Observable<User | null> {
+    return this.ensureSession();
   }
 
   register(credentials: RegisterRequest): Observable<User> {
@@ -88,5 +100,55 @@ export class AuthService {
           this.http.post<User>(`${this.apiUrl}/api/users`, credentials, { withCredentials: true }),
         ),
       );
+  }
+  ensureSession(): Observable<User | null> {
+    // La session a déjà été vérifiée.
+    if (this.sessionInitialized()) {
+      return of(this.currentUser());
+    }
+
+    // Une vérification est déjà en cours.
+    if (this.sessionCheck$) {
+      return this.sessionCheck$;
+    }
+
+    this.sessionCheck$ = this.userService.getCurrentUser().pipe(
+      tap((user) => {
+        this.currentUser.set(user);
+        this.sessionInitialized.set(true);
+      }),
+
+      catchError((error) => {
+        if (error.status === 401 || error.status === 403) {
+          this.currentUser.set(null);
+          this.sessionInitialized.set(true);
+
+          return of(null);
+        }
+
+        // Une erreur réseau ne signifie pas que la session est invalide.
+        return throwError(() => error);
+      }),
+
+      finalize(() => {
+        this.sessionCheck$ = null;
+      }),
+
+      shareReplay(1),
+    );
+
+    return this.sessionCheck$;
+  }
+
+  checkSessionAgain(): Observable<User | null> {
+    // If a session check is already running, reuse it.
+    if (this.sessionCheck$) {
+      return this.sessionCheck$;
+    }
+
+    // Force a new session verification with the backend.
+    this.sessionInitialized.set(false);
+
+    return this.ensureSession();
   }
 }

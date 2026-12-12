@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, computed } from '@angular/core';
+import { Component, inject, computed } from '@angular/core';
 import { RouterLink, Router } from '@angular/router';
 
 import { AuthService } from '../../core/services/auth.service';
@@ -8,7 +8,7 @@ import { AuthService } from '../../core/services/auth.service';
   selector: 'app-navbar',
   templateUrl: './navbar.html',
 })
-export class Navbar implements OnInit {
+export class Navbar {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
 
@@ -21,14 +21,6 @@ export class Navbar implements OnInit {
 
     return username?.trim().charAt(0).toUpperCase() || '';
   });
-
-  ngOnInit(): void {
-    this.authService.refreshSession().subscribe({
-      error: (error) => {
-        console.error('Unable to refresh session:', error);
-      },
-    });
-  }
 
   toggleMenu(): void {
     this.isMenuOpen = !this.isMenuOpen;

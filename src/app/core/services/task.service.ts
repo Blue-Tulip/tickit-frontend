@@ -57,7 +57,6 @@ export class TaskService {
     if (!this.tasks$) {
       this.tasks$ = this.fetchAllTasks().pipe(
         map((tasks) => {
-          console.log('[TaskService] Tâches reçues:', tasks);
           return tasks;
         }),
         catchError((error) => {
@@ -187,6 +186,7 @@ export class TaskService {
       }),
     );
   }
+
   /**
    * Creates a new task.
    */
@@ -195,7 +195,21 @@ export class TaskService {
       .post<Task>(`${this.apiUrl}/api/tasks`, request, {
         withCredentials: true,
       })
-      .pipe(switchMap((createdTask) => this.refreshTasks().pipe(map(() => createdTask))));
+      .pipe(
+        switchMap((createdTask) =>
+          this.refreshTasks().pipe(
+            map(() => createdTask),
+            catchError((error) => {
+              console.warn(
+                '[TaskService] Task created successfully, but cache refresh failed:',
+                error,
+              );
+
+              return of(createdTask);
+            }),
+          ),
+        ),
+      );
   }
 
   /**
@@ -206,7 +220,21 @@ export class TaskService {
       .put<Task>(`${this.apiUrl}/api/tasks/${id}`, request, {
         withCredentials: true,
       })
-      .pipe(switchMap((updatedTask) => this.refreshTasks().pipe(map(() => updatedTask))));
+      .pipe(
+        switchMap((updatedTask) =>
+          this.refreshTasks().pipe(
+            map(() => updatedTask),
+            catchError((error) => {
+              console.warn(
+                '[TaskService] Task updated successfully, but cache refresh failed:',
+                error,
+              );
+
+              return of(updatedTask);
+            }),
+          ),
+        ),
+      );
   }
   /**
    * Retrieves available task statuses.
@@ -234,6 +262,20 @@ export class TaskService {
       .delete<void>(`${this.apiUrl}/api/tasks/${id}`, {
         withCredentials: true,
       })
-      .pipe(switchMap(() => this.refreshTasks().pipe(map(() => undefined))));
+      .pipe(
+        switchMap(() =>
+          this.refreshTasks().pipe(
+            map(() => undefined),
+            catchError((error) => {
+              console.warn(
+                '[TaskService] Task deleted successfully, but cache refresh failed:',
+                error,
+              );
+
+              return of(undefined);
+            }),
+          ),
+        ),
+      );
   }
 }

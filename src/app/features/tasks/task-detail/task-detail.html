@@ -1,10 +1,10 @@
 <main class="min-h-screen bg-tickit-bg-white px-4 py-8 sm:px-6 lg:px-8">
-  <!-- Success toast notification -->
+  <!-- Success toast -->
   <div
     class="fixed left-1/2 top-6 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 transition-all duration-300 ease-out"
-    [class.opacity-100]="successMessage()"
+    [class.opacity-100]="!!successMessage()"
     [class.opacity-0]="!successMessage()"
-    [class.translate-y-0]="successMessage()"
+    [class.translate-y-0]="!!successMessage()"
     [class.-translate-y-3]="!successMessage()"
     [class.pointer-events-none]="!successMessage()"
     [attr.aria-hidden]="!successMessage()"
@@ -23,12 +23,12 @@
           <p class="text-sm font-semibold text-green-700">
             {{ successMessage() }}
           </p>
-
           <p class="mt-0.5 text-xs text-gray-500">Your changes have been saved.</p>
         </div>
       </div>
     }
   </div>
+
   <div class="mx-auto max-w-3xl">
     <!-- Back button -->
     <button
@@ -46,12 +46,10 @@
       </div>
     }
 
-    <!-- Error -->
+    <!-- Error when task cannot be loaded -->
     @else if (errorMessage() && !task()) {
       <div class="rounded-xl border border-tickit-red/30 bg-tickit-red/10 p-5" role="alert">
-        <p class="text-tickit-red">
-          {{ errorMessage() }}
-        </p>
+        <p class="text-tickit-red">{{ errorMessage() }}</p>
 
         <button type="button" (click)="cancel()" class="mt-4 font-medium underline">
           Back to dashboard
@@ -64,11 +62,16 @@
       <section class="rounded-2xl bg-white p-6 shadow-sm sm:p-8">
         <div class="mb-8">
           <h1 class="text-2xl font-bold text-tickit-black">Task details</h1>
-
           <p class="mt-2 text-sm text-gray-500">View and edit your task information.</p>
         </div>
 
-        <form (ngSubmit)="saveTask()" class="space-y-6">
+        <form
+          #taskForm="ngForm"
+          (ngSubmit)="saveTask()"
+          aria-describedby="form-error"
+          class="space-y-6"
+          novalidate
+        >
           <!-- Title -->
           <div>
             <label for="title" class="mb-2 block text-sm font-semibold text-tickit-black">
@@ -81,8 +84,23 @@
               type="text"
               [(ngModel)]="title"
               required
+              maxlength="100"
+              #titleModel="ngModel"
+              autocomplete="off"
+              aria-describedby="title-error"
               class="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none transition focus:border-tickit-blue"
             />
+
+            <p id="title-error" class="mt-1 text-sm text-tickit-red" aria-live="polite">
+              @if (titleModel.invalid && (titleModel.dirty || titleModel.touched)) {
+                @if (titleModel.errors?.['required']) {
+                  Le titre est obligatoire.
+                }
+                @if (titleModel.errors?.['maxlength']) {
+                  Le titre ne doit pas dépasser 100 caractères.
+                }
+              }
+            </p>
           </div>
 
           <!-- Description -->
@@ -113,14 +131,26 @@
                 name="status"
                 [(ngModel)]="statusCode"
                 required
-                class="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 outline-none transition focus:border-tickit-blue"
+                aria-describedby="status-error"
+                [disabled]="isLoadingStatuses() || !!statusesError() || isSaving() || isDeleting()"
+                class="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 outline-none transition focus:border-tickit-blue disabled:cursor-not-allowed disabled:opacity-50"
               >
+                <option value="" disabled>Choose a status</option>
+
                 @for (status of statuses(); track status.code) {
                   <option [value]="status.code">
                     {{ status.label }}
                   </option>
                 }
               </select>
+
+              <p id="status-error" class="mt-1 text-sm text-red-600" aria-live="polite">
+                @if (isLoadingStatuses()) {
+                  Chargement des statuts...
+                } @else if (statusesError()) {
+                  {{ statusesError() }}
+                }
+              </p>
             </div>
 
             <!-- Priority -->
@@ -134,14 +164,28 @@
                 name="priority"
                 [(ngModel)]="priorityCode"
                 required
-                class="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 outline-none transition focus:border-tickit-blue"
+                aria-describedby="priority-error"
+                [disabled]="
+                  isLoadingPriorities() || !!prioritiesError() || isSaving() || isDeleting()
+                "
+                class="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 outline-none transition focus:border-tickit-blue disabled:cursor-not-allowed disabled:opacity-50"
               >
+                <option value="" disabled>Choose a priority</option>
+
                 @for (priority of priorities(); track priority.code) {
                   <option [value]="priority.code">
                     {{ priority.label }}
                   </option>
                 }
               </select>
+
+              <p id="priority-error" class="mt-1 text-sm text-red-600" aria-live="polite">
+                @if (isLoadingPriorities()) {
+                  Chargement des priorités...
+                } @else if (prioritiesError()) {
+                  {{ prioritiesError() }}
+                }
+              </p>
             </div>
           </div>
 
@@ -159,11 +203,11 @@
               class="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-tickit-blue"
             />
           </div>
+
           <!-- Task timestamps -->
           <div class="grid grid-cols-1 gap-4 border-t border-gray-100 pt-5 sm:grid-cols-2">
             <div>
               <p class="text-xs font-medium uppercase tracking-wide text-gray-400">Created at</p>
-
               <p class="mt-1 text-sm font-medium text-gray-600">
                 {{ task()?.createdAt | date: 'medium' }}
               </p>
@@ -171,7 +215,6 @@
 
             <div>
               <p class="text-xs font-medium uppercase tracking-wide text-gray-400">Last updated</p>
-
               <p class="mt-1 text-sm font-medium text-gray-600">
                 {{ task()?.updatedAt | date: 'medium' }}
               </p>
@@ -180,9 +223,16 @@
 
           <!-- Error message -->
           @if (errorMessage()) {
-            <p class="text-sm text-tickit-red" role="alert">
-              {{ errorMessage() }}
-            </p>
+            <div
+              id="form-error"
+              class="rounded-xl border border-red-200 bg-red-50 p-4"
+              role="alert"
+              aria-live="assertive"
+            >
+              <p class="text-sm font-medium text-red-700">
+                {{ errorMessage() }}
+              </p>
+            </div>
           }
 
           <!-- Actions -->
@@ -193,7 +243,7 @@
             <button
               type="button"
               (click)="deleteTask()"
-              [disabled]="isDeleting() || isSaving()"
+              [disabled]="isLoading() || isDeleting() || isSaving()"
               class="rounded-xl border border-red-200 px-6 py-3 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {{ isDeleting() ? 'Deleting...' : 'Delete task' }}
@@ -211,7 +261,19 @@
 
               <button
                 type="submit"
-                [disabled]="isSaving() || isDeleting() || !title.trim()"
+                [disabled]="
+                  isLoading() ||
+                  isLoadingStatuses() ||
+                  isLoadingPriorities() ||
+                  !!statusesError() ||
+                  !!prioritiesError() ||
+                  isSaving() ||
+                  isDeleting() ||
+                  !task() ||
+                  !title.trim() ||
+                  !statuses().length ||
+                  !priorities().length
+                "
                 class="rounded-xl bg-tickit-blue px-6 py-3 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {{ isSaving() ? 'Saving...' : 'Save changes' }}

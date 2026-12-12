@@ -1,8 +1,7 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 
-import { timer } from 'rxjs';
 import { Task } from '../../../core/models/task.model';
 import { TaskService, UpdateTaskRequest, TaskOption } from '../../../core/services/task.service';
 import { DatePipe } from '@angular/common';
@@ -13,10 +12,16 @@ import { DatePipe } from '@angular/common';
   templateUrl: './task-detail.html',
   styleUrl: './task-detail.scss',
 })
-export class TaskDetail implements OnInit {
+export class TaskDetail implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly taskService = inject(TaskService);
+  private successTimer?: ReturnType<typeof setTimeout>;
+  isLoadingStatuses = signal(true);
+  isLoadingPriorities = signal(true);
+
+  statusesError = signal<string | null>(null);
+  prioritiesError = signal<string | null>(null);
 
   task = signal<Task | null>(null);
 
@@ -51,6 +56,11 @@ export class TaskDetail implements OnInit {
     this.loadTask(taskId);
     this.loadOptions();
   }
+  ngOnDestroy(): void {
+    if (this.successTimer) {
+      clearTimeout(this.successTimer);
+    }
+  }
 
   /**
    * Retrieves the selected task.
@@ -68,11 +78,8 @@ export class TaskDetail implements OnInit {
 
         this.isLoading.set(false);
       },
-      error: (error) => {
-        console.error('Error loading task:', error);
-
+      error: () => {
         this.errorMessage.set('Impossible de récupérer cette tâche.');
-
         this.isLoading.set(false);
       },
     });
@@ -82,29 +89,84 @@ export class TaskDetail implements OnInit {
    * Saves the task modifications.
    */
   saveTask(): void {
-    const currentTask = this.task();
-
-    if (!currentTask || !this.title.trim()) {
+    if (
+      this.isLoading() ||
+      this.isLoadingStatuses() ||
+      this.isLoadingPriorities() ||
+      this.isSaving() ||
+      this.isDeleting()
+    ) {
       return;
     }
 
+    const currentTask = this.task();
+
+    if (!currentTask) {
+      return;
+    }
+
+    const normalizedTitle = this.title.trim();
+    const normalizedDescription = this.description.trim();
+
+    // Title validation
+    if (!normalizedTitle) {
+      this.errorMessage.set('Le titre de la tâche est obligatoire.');
+      return;
+    }
+
+    if (normalizedTitle.length > 100) {
+      this.errorMessage.set('Le titre ne doit pas dépasser 100 caractères.');
+      return;
+    }
+
+    if (this.statusesError() || this.prioritiesError()) {
+      this.errorMessage.set(
+        'Impossible de modifier la tâche : les statuts ou les priorités n’ont pas pu être chargés. Veuillez réessayer.',
+      );
+      return;
+    }
+
+    // Status validation
+    if (!this.statuses().some((status) => status.code === this.statusCode)) {
+      this.errorMessage.set('Veuillez sélectionner un statut valide.');
+      return;
+    }
+
+    // Priority validation
+    if (!this.priorities().some((priority) => priority.code === this.priorityCode)) {
+      this.errorMessage.set('Veuillez sélectionner une priorité valide.');
+      return;
+    }
+
+    // Due date validation
+    if (this.dueDate && !this.isValidDate(this.dueDate)) {
+      this.errorMessage.set('La date d’échéance est invalide.');
+      return;
+    }
+
+    this.errorMessage.set(null);
+    this.successMessage.set(null);
+
+    // Clear a previous success timer
+    if (this.successTimer) {
+      clearTimeout(this.successTimer);
+      this.successTimer = undefined;
+    }
+
     const request: UpdateTaskRequest = {
-      title: this.title.trim(),
-      description: this.description.trim() || null,
+      title: normalizedTitle,
+      description: normalizedDescription || null,
       statusCode: this.statusCode,
       priorityCode: this.priorityCode,
       dueDate: this.dueDate || null,
     };
 
     this.isSaving.set(true);
-    this.errorMessage.set(null);
-    this.successMessage.set(null);
 
     this.taskService.updateTask(currentTask.id, request).subscribe({
       next: (updatedTask) => {
         this.task.set(updatedTask);
 
-        // Synchronize form fields with the updated task.
         this.title = updatedTask.title;
         this.description = updatedTask.description ?? '';
         this.statusCode = updatedTask.statusCode;
@@ -113,17 +175,15 @@ export class TaskDetail implements OnInit {
 
         this.isSaving.set(false);
 
-        // Display temporary success feedback.
         this.successMessage.set('Task updated successfully!');
 
-        timer(4000).subscribe(() => {
+        this.successTimer = setTimeout(() => {
           this.successMessage.set(null);
-        });
+          this.successTimer = undefined;
+        }, 4000);
       },
 
-      error: (error) => {
-        console.error('Error updating task:', error);
-
+      error: () => {
         this.errorMessage.set('Impossible de modifier cette tâche.');
         this.isSaving.set(false);
       },
@@ -140,24 +200,39 @@ export class TaskDetail implements OnInit {
    * Retrieves available statuses and priorities.
    */
   private loadOptions(): void {
+    this.statusesError.set(null);
+    this.prioritiesError.set(null);
+
+    this.isLoadingStatuses.set(true);
+    this.isLoadingPriorities.set(true);
     this.taskService.getStatuses().subscribe({
-      next: (statuses) => this.statuses.set(statuses),
-      error: (error) => {
-        console.error('Error loading statuses:', error);
-        this.errorMessage.set('Impossible de récupérer les statuts.');
+      next: (statuses) => {
+        this.statuses.set(statuses);
+        this.isLoadingStatuses.set(false);
+      },
+      error: () => {
+        this.statusesError.set('Impossible de récupérer les statuts.');
+        this.isLoadingStatuses.set(false);
       },
     });
 
     this.taskService.getPriorities().subscribe({
-      next: (priorities) => this.priorities.set(priorities),
-      error: (error) => {
-        console.error('Error loading priorities:', error);
-        this.errorMessage.set('Impossible de récupérer les priorités.');
+      next: (priorities) => {
+        this.priorities.set(priorities);
+        this.isLoadingPriorities.set(false);
+      },
+      error: () => {
+        this.prioritiesError.set('Impossible de récupérer les priorités.');
+        this.isLoadingPriorities.set(false);
       },
     });
   }
 
   deleteTask(): void {
+    if (this.isLoading() || this.isDeleting() || this.isSaving()) {
+      return;
+    }
+
     const currentTask = this.task();
 
     if (!currentTask) {
@@ -174,18 +249,33 @@ export class TaskDetail implements OnInit {
 
     this.isDeleting.set(true);
     this.errorMessage.set(null);
+    this.successMessage.set(null);
 
     this.taskService.deleteTask(currentTask.id).subscribe({
       next: () => {
         this.router.navigate(['/dashboard']);
       },
 
-      error: (error) => {
-        console.error('Error deleting task:', error);
-
+      error: () => {
         this.errorMessage.set('Impossible de supprimer cette tâche.');
         this.isDeleting.set(false);
       },
     });
+  }
+
+  private isValidDate(value: string): boolean {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+      return false;
+    }
+
+    const [year, month, day] = value.split('-').map(Number);
+
+    const date = new Date(Date.UTC(year, month - 1, day));
+
+    return (
+      date.getUTCFullYear() === year &&
+      date.getUTCMonth() === month - 1 &&
+      date.getUTCDate() === day
+    );
   }
 }

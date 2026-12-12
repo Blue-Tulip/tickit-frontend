@@ -1,0 +1,385 @@
+<main class="min-h-screen bg-tickit-bg-white px-4 py-8 sm:px-6 lg:px-8">
+  <!-- Success notification -->
+  <div
+    class="fixed left-1/2 top-6 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 transition-all duration-300 ease-out"
+    [class.opacity-100]="successMessage()"
+    [class.opacity-0]="!successMessage()"
+    [class.translate-y-0]="successMessage()"
+    [class.-translate-y-3]="!successMessage()"
+    [class.pointer-events-none]="!successMessage()"
+    [attr.aria-hidden]="!successMessage()"
+    role="status"
+    aria-live="polite"
+  >
+    @if (successMessage()) {
+      <div
+        class="flex items-center gap-3 rounded-xl border border-green-200 bg-white px-5 py-4 shadow-xl"
+      >
+        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-green-100">
+          <span class="text-lg font-bold text-green-600">✓</span>
+        </div>
+
+        <div>
+          <p class="text-sm font-semibold text-green-700">
+            {{ successMessage() }}
+          </p>
+
+          <p class="mt-0.5 text-xs text-gray-500">Your changes have been saved.</p>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Error notification -->
+  <div
+    class="fixed left-1/2 top-6 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 transition-all duration-300 ease-out"
+    [class.opacity-100]="errorMessage()"
+    [class.opacity-0]="!errorMessage()"
+    [class.translate-y-0]="errorMessage()"
+    [class.-translate-y-3]="!errorMessage()"
+    [class.pointer-events-none]="!errorMessage()"
+    [attr.aria-hidden]="!errorMessage()"
+    role="alert"
+    aria-live="assertive"
+  >
+    @if (errorMessage()) {
+      <div
+        class="flex items-center gap-3 rounded-xl border border-red-200 bg-white px-5 py-4 shadow-xl"
+      >
+        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-100">
+          <span class="text-lg font-bold text-red-600">!</span>
+        </div>
+
+        <div>
+          <p class="text-sm font-semibold text-red-700">
+            {{ errorMessage() }}
+          </p>
+
+          <p class="mt-0.5 text-xs text-gray-500">Please check your information and try again.</p>
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="mx-auto max-w-3xl">
+    <!-- Back button -->
+    <button
+      type="button"
+      (click)="cancel()"
+      class="mb-6 flex items-center gap-2 text-sm font-medium text-gray-500 hover:text-tickit-black"
+    >
+      ← Back to dashboard
+    </button>
+
+    <!-- Loading -->
+    @if (isLoading()) {
+      <div class="rounded-2xl bg-white p-8 shadow-sm">
+        <p class="animate-pulse text-gray-500">Loading account...</p>
+      </div>
+    }
+
+    <!-- Error loading account -->
+    @else if (!user()) {
+      <div class="rounded-xl border border-tickit-red/30 bg-tickit-red/10 p-5" role="alert">
+        <p class="text-tickit-red">
+          {{ errorMessage() }}
+        </p>
+
+        <button type="button" (click)="cancel()" class="mt-4 font-medium underline">
+          Back to dashboard
+        </button>
+      </div>
+    } @else {
+      <div class="space-y-6">
+        <!-- Page heading -->
+        <div>
+          <h1 class="text-2xl font-bold text-tickit-black">My Account</h1>
+
+          <p class="mt-2 text-sm text-gray-500">
+            Manage your account information and security settings.
+          </p>
+        </div>
+
+        <!-- Personal information -->
+        <section class="rounded-2xl bg-white p-6 shadow-sm sm:p-8">
+          <div class="mb-8">
+            <h2 class="text-lg font-bold text-tickit-black">Personal information</h2>
+
+            <p class="mt-2 text-sm text-gray-500">Manage your personal account information.</p>
+          </div>
+
+          <form (ngSubmit)="saveUsername()" class="space-y-6">
+            <!-- Username -->
+            <div>
+              <div class="mb-2 flex items-center gap-2">
+                <label for="username" class="text-sm font-semibold text-tickit-black">
+                  Username
+                </label>
+
+                <div class="group relative">
+                  <button
+                    type="button"
+                    class="flex h-4 w-4 items-center justify-center rounded-full text-gray-400 transition hover:text-tickit-blue focus:outline-none focus:ring-2 focus:ring-tickit-blue/30"
+                    aria-label="Username requirements"
+                    aria-describedby="username-tooltip"
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="h-5 w-5 shrink-0 text-tickit-purple"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                    >
+                      <path
+                        d="M12 4c-4.41 0-8 3.59-8 8s3.59 8 8 8s8-3.59 8-8s-3.59-8-8-8m1 14h-2v-2h2zm0-3h-2c0-3.25 3-3 3-5c0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 2.5-3 2.75-3 5"
+                        opacity=".3"
+                      />
+                      <path
+                        d="M11 16h2v2h-2zm1-14C6.48 2 2 6.48 2 12s4.48 10 10 10s10-4.48 10-10S17.52 2 12 2m0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8s8 3.59 8 8s-3.59 8-8 8m0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5c0-2.21-1.79-4-4-4"
+                      />
+                    </svg>
+                  </button>
+
+                  <!-- Tooltip -->
+                  <div
+                    id="username-tooltip"
+                    role="tooltip"
+                    class="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 w-64 -translate-x-1/2 rounded-xl bg-tickit-black p-3 text-xs leading-relaxed text-white opacity-0 shadow-lg transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100"
+                  >
+                    Your username must follow these rules:
+
+                    <ul class="mt-2 space-y-1">
+                      <li>• At least 3 characters</li>
+                      <li>• Maximum 30 characters</li>
+                      <li>• Only letters (a-z, A-Z)</li>
+                      <li>• Numbers (0-9) are allowed</li>
+                      <li>• Underscores (_) are allowed</li>
+                      <li>• No spaces or special characters</li>
+                    </ul>
+
+                    <div
+                      class="absolute left-1/2 top-full -translate-x-1/2 border-8 border-transparent border-t-tickit-black"
+                    ></div>
+                  </div>
+                </div>
+              </div>
+
+              <input
+                id="username"
+                name="username"
+                type="text"
+                [(ngModel)]="username"
+                required
+                minlength="3"
+                maxlength="30"
+                autocomplete="username"
+                placeholder="Your username"
+                class="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-gray-400 focus:border-tickit-blue focus:ring-2 focus:ring-tickit-blue/20"
+              />
+            </div>
+
+            <!-- Email -->
+            <div>
+              <label for="email" class="mb-2 block text-sm font-semibold text-tickit-black">
+                Email address
+              </label>
+
+              <input
+                id="email"
+                type="email"
+                [value]="user()?.email"
+                disabled
+                class="w-full cursor-not-allowed rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-gray-500 outline-none"
+              />
+
+              <p class="mt-2 text-xs text-gray-400">Email changes are not available yet.</p>
+            </div>
+
+            <!-- Account information -->
+            <div class="border-t border-gray-100 pt-5">
+              <p class="text-xs font-medium uppercase tracking-wide text-gray-400">Account role</p>
+
+              <p class="mt-1 text-sm font-medium text-gray-600">
+                {{ user()?.role }}
+              </p>
+            </div>
+
+            <!-- Save username -->
+            <div class="flex justify-end border-t border-gray-100 pt-6">
+              <button
+                type="submit"
+                [disabled]="isSavingUsername() || !username.trim()"
+                class="rounded-xl bg-tickit-blue px-6 py-3 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {{ isSavingUsername() ? 'Saving...' : 'Save changes' }}
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Password section -->
+        <section class="rounded-2xl bg-white p-6 shadow-sm sm:p-8">
+          <div class="mb-8">
+            <h2 class="text-lg font-bold text-tickit-black">Change password</h2>
+
+            <p class="mt-2 text-sm text-gray-500">
+              Make sure your account is using a strong password.
+            </p>
+          </div>
+
+          <form (ngSubmit)="savePassword()" class="space-y-6">
+            <!-- Current password -->
+            <div>
+              <label for="oldPassword" class="mb-2 block text-sm font-semibold text-tickit-black">
+                Current password
+              </label>
+
+              <div class="relative">
+                <input
+                  id="oldPassword"
+                  name="oldPassword"
+                  [type]="showOldPassword ? 'text' : 'password'"
+                  [(ngModel)]="oldPassword"
+                  required
+                  autocomplete="current-password"
+                  placeholder="Enter your current password"
+                  class="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 pr-16 text-sm outline-none transition placeholder:text-gray-400 focus:border-tickit-blue focus:ring-2 focus:ring-tickit-blue/20"
+                />
+
+                <button
+                  type="button"
+                  (click)="toggleOldPasswordVisibility()"
+                  class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 transition hover:text-tickit-blue"
+                  [attr.aria-label]="showOldPassword ? 'Hide password' : 'Show password'"
+                >
+                  {{ showOldPassword ? 'Hide' : 'Show' }}
+                </button>
+              </div>
+            </div>
+
+            <!-- New password -->
+            <div>
+              <div class="mb-2 flex items-center gap-2">
+                <label for="newPassword" class="text-sm font-semibold text-tickit-black">
+                  New password
+                </label>
+
+                <div class="group relative">
+                  <button
+                    type="button"
+                    class="flex h-4 w-4 items-center justify-center rounded-full text-gray-400 transition hover:text-tickit-blue focus:outline-none focus:ring-2 focus:ring-tickit-blue/30"
+                    aria-label="Password requirements"
+                    aria-describedby="password-tooltip"
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="h-5 w-5 shrink-0 text-tickit-purple"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                    >
+                      <path
+                        d="M12 4c-4.41 0-8 3.59-8 8s3.59 8 8 8s8-3.59 8-8s-3.59-8-8-8m1 14h-2v-2h2zm0-3h-2c0-3.25 3-3 3-5c0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 2.5-3 2.75-3 5"
+                        opacity=".3"
+                      />
+                      <path
+                        d="M11 16h2v2h-2zm1-14C6.48 2 2 6.48 2 12s4.48 10 10 10s10-4.48 10-10S17.52 2 12 2m0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8s8 3.59 8 8s-3.59 8-8 8m0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5c0-2.21-1.79-4-4-4"
+                      />
+                    </svg>
+                  </button>
+
+                  <!-- Tooltip -->
+                  <div
+                    id="password-tooltip"
+                    role="tooltip"
+                    class="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 w-64 -translate-x-1/2 rounded-xl bg-tickit-black p-3 text-xs leading-relaxed text-white opacity-0 shadow-lg transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100"
+                  >
+                    Your password must contain:
+
+                    <ul class="mt-2 space-y-1">
+                      <li>• At least 15 characters</li>
+                      <li>• One uppercase letter</li>
+                      <li>• One lowercase letter</li>
+                      <li>• One number</li>
+                      <li>• One special character</li>
+                      <li>• Maximum 72 bytes in UTF-8</li>
+                    </ul>
+
+                    <div
+                      class="absolute left-1/2 top-full -translate-x-1/2 border-8 border-transparent border-t-tickit-black"
+                    ></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="relative">
+                <input
+                  id="newPassword"
+                  name="newPassword"
+                  [type]="showNewPassword ? 'text' : 'password'"
+                  [(ngModel)]="newPassword"
+                  required
+                  minlength="15"
+                  maxlength="128"
+                  autocomplete="new-password"
+                  placeholder="Enter your new password"
+                  class="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 pr-16 text-sm outline-none transition placeholder:text-gray-400 focus:border-tickit-blue focus:ring-2 focus:ring-tickit-blue/20"
+                />
+
+                <button
+                  type="button"
+                  (click)="toggleNewPasswordVisibility()"
+                  class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 transition hover:text-tickit-blue"
+                  [attr.aria-label]="showNewPassword ? 'Hide password' : 'Show password'"
+                >
+                  {{ showNewPassword ? 'Hide' : 'Show' }}
+                </button>
+              </div>
+            </div>
+
+            <!-- Confirm password -->
+            <div>
+              <label
+                for="confirmPassword"
+                class="mb-2 block text-sm font-semibold text-tickit-black"
+              >
+                Confirm new password
+              </label>
+
+              <div class="relative">
+                <input
+                  id="confirmPassword"
+                  name="confirmPassword"
+                  [type]="showConfirmPassword ? 'text' : 'password'"
+                  [(ngModel)]="confirmPassword"
+                  required
+                  autocomplete="new-password"
+                  placeholder="Confirm your new password"
+                  class="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 pr-16 text-sm outline-none transition placeholder:text-gray-400 focus:border-tickit-blue focus:ring-2 focus:ring-tickit-blue/20"
+                />
+
+                <button
+                  type="button"
+                  (click)="toggleConfirmPasswordVisibility()"
+                  class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 transition hover:text-tickit-blue"
+                  [attr.aria-label]="showConfirmPassword ? 'Hide password' : 'Show password'"
+                >
+                  {{ showConfirmPassword ? 'Hide' : 'Show' }}
+                </button>
+              </div>
+            </div>
+
+            <!-- Save password -->
+            <div class="flex justify-end border-t border-gray-100 pt-6">
+              <button
+                type="submit"
+                [disabled]="isSavingPassword()"
+                class="rounded-xl bg-tickit-blue px-6 py-3 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {{ isSavingPassword() ? 'Updating...' : 'Update password' }}
+              </button>
+            </div>
+          </form>
+        </section>
+      </div>
+    }
+  </div>
+</main>
